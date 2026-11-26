@@ -1,1 +1,287 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>届かない日記</title>
+<style>
+  :root {
+    --bg: #fafafa;
+    --text: #222222;
+    --sub: #888888;
+    --line: #e5e5e5;
+    --btn-bg: #222222;
+    --btn-text: #ffffff;
+  }
+  body.dark {
+    --bg: #111111;
+    --text: #e5e5e5;
+    --sub: #777777;
+    --line: #262626;
+    --btn-bg: #e5e5e5;
+    --btn-text: #111111;
+  }
+  body {
+    background-color: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, "Hiragino Mincho ProN", sans-serif;
+    margin: 0;
+    padding: 28px 24px;
+    transition: background-color 0.4s, color 0.4s;
+    min-height: 100vh;
+    box-sizing: border-box;
+  }
+  .top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 28px;
+  }
+  .title-box h1 {
+    font-size: 16px;
+    font-weight: 500;
+    letter-spacing: 4px;
+    margin: 0 0 4px 0;
+  }
+  .title-box p {
+    font-size: 10px;
+    color: var(--sub);
+    letter-spacing: 1.5px;
+    margin: 0;
+  }
+  .theme-btn {
+    background: none;
+    border: 1px solid var(--line);
+    color: var(--text);
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    font-size: 14px;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .tabs {
+    display: flex;
+    gap: 24px;
+    border-bottom: 1px solid var(--line);
+    margin-bottom: 24px;
+  }
+  .tab {
+    padding-bottom: 10px;
+    font-size: 13px;
+    letter-spacing: 2px;
+    color: var(--sub);
+    cursor: pointer;
+    position: relative;
+  }
+  .tab.active {
+    color: var(--text);
+    font-weight: 500;
+  }
+  .tab.active::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    right: 0;
+    height: 1.5px;
+    background-color: var(--text);
+  }
+  .editor {
+    margin-bottom: 32px;
+  }
+  textarea {
+    width: 100%;
+    height: 95px;
+    background: transparent;
+    border: none;
+    color: var(--text);
+    font-size: 15px;
+    line-height: 1.8;
+    resize: none;
+    outline: none;
+    font-family: inherit;
+  }
+  textarea::placeholder {
+    color: var(--sub);
+    opacity: 0.6;
+  }
+  .controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding-top: 12px;
+    border-top: 1px solid var(--line);
+  }
+  .time-opts {
+    display: flex;
+    gap: 10px;
+    font-size: 11px;
+    color: var(--sub);
+  }
+  .t-opt {
+    cursor: pointer;
+    padding: 2px 6px;
+    border-radius: 4px;
+  }
+  .t-opt.selected {
+    color: var(--text);
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  .save-btn {
+    background-color: var(--btn-bg);
+    color: var(--btn-text);
+    border: none;
+    padding: 6px 18px;
+    border-radius: 20px;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    cursor: pointer;
+  }
+  .list {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .item {
+    padding-bottom: 18px;
+    border-bottom: 1px solid var(--line);
+    transition: opacity 2.5s ease, transform 2.5s ease;
+  }
+  .item-text {
+    font-size: 14px;
+    line-height: 1.8;
+    white-space: pre-wrap;
+    margin-bottom: 10px;
+  }
+  .item-meta {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 10px;
+    color: var(--sub);
+    letter-spacing: 1px;
+  }
+  .act-link {
+    background: none;
+    border: none;
+    color: var(--sub);
+    font-size: 10px;
+    text-decoration: underline;
+    cursor: pointer;
+    padding: 0;
+  }
+  .vanish {
+    opacity: 0 !important;
+    transform: translateY(-6px);
+  }
+</style>
+</head>
+<body>
+  <div class="top-bar">
+    <div class="title-box">
+      <h1>届かない日記</h1>
+      <p>公開しない、消すと残すを選べる贅沢</p>
+    </div>
+    <button class="theme-btn" id="themeBtn" onclick="toggleTheme()">☾</button>
+  </div>
+  <div class="tabs">
+    <div class="tab active" id="t-guchi" onclick="setMode('guchi')">消える言葉</div>
+    <div class="tab" id="t-keep" onclick="setMode('keep')">残す言葉</div>
+  </div>
+  <div class="editor">
+    <textarea id="inp" placeholder="誰にも届かない本音を置く..."></textarea>
+    <div class="controls">
+      <div class="time-opts" id="timeOpts">
+        <span class="t-opt" onclick="setH(this,1)">1時間</span>
+        <span class="t-opt" onclick="setH(this,6)">6時間</span>
+        <span class="t-opt selected" onclick="setH(this,24)">24時間</span>
+      </div>
+      <button class="save-btn" id="saveBtn" onclick="add()">手放す</button>
+    </div>
+  </div>
+  <div class="list" id="list"></div>
+
+<script>
+  let mode = 'guchi', hours = 24;
+  function getStore(k) {
+    try { return JSON.parse(localStorage.getItem(k)) || []; }
+    catch(e) { return []; }
+  }
+  function setStore(k, v) {
+    try { localStorage.setItem(k, JSON.stringify(v)); }
+    catch(e) {}
+  }
+  function toggleTheme() {
+    const b = document.body;
+    b.classList.toggle('dark');
+    document.getElementById('themeBtn').textContent = b.classList.contains('dark') ? '☀' : '☾';
+  }
+  function setMode(m) {
+    mode = m;
+    document.getElementById('t-guchi').classList.toggle('active', m === 'guchi');
+    document.getElementById('t-keep').classList.toggle('active', m === 'keep');
+    document.getElementById('timeOpts').style.visibility = m === 'guchi' ? 'visible' : 'hidden';
+    document.getElementById('inp').placeholder = m === 'guchi' ? '誰にも届かない本音を置く...' : '手元に残しておきたい言葉...';
+    document.getElementById('saveBtn').textContent = m === 'guchi' ? '手放す' : '残す';
+    render();
+  }
+  function setH(el, h) {
+    document.querySelectorAll('.t-opt').forEach(e => e.classList.remove('selected'));
+    el.classList.add('selected');
+    hours = h;
+  }
+  function add() {
+    const i = document.getElementById('inp');
+    const t = i.value.trim();
+    if (!t) return;
+    const item = { id: Date.now(), text: t, hours: hours, createdAt: Date.now() };
+    const key = mode === 'guchi' ? 'td_guchi' : 'td_keep';
+    const arr = getStore(key);
+    arr.unshift(item);
+    setStore(key, arr);
+    i.value = '';
+    render();
+  }
+  function vanish(id, el) {
+    const c = el.closest('.item');
+    c.classList.add('vanish');
+    setTimeout(() => {
+      const arr = getStore('td_guchi').filter(x => x.id !== id);
+      setStore('td_guchi', arr);
+      render();
+    }, 2500);
+  }
+  function del(id) {
+    const arr = getStore('td_keep').filter(x => x.id !== id);
+    setStore('td_keep', arr);
+    render();
+  }
+  function render() {
+    const l = document.getElementById('list');
+    l.innerHTML = '';
+    const now = Date.now();
+    let arr = mode === 'guchi' ? getStore('td_guchi') : getStore('td_keep');
+    if (mode === 'guchi') {
+      arr = arr.filter(m => (now - m.createdAt) < m.hours * 3600000);
+      setStore('td_guchi', arr);
+    }
+    arr.forEach(m => {
+      const d = new Date(m.createdAt);
+      const ts = (d.getMonth() + 1) + '.' + d.getDate() + ' ' + d.getHours().toString().padStart(2, '0') + ':' + d.getMinutes().toString().padStart(2, '0');
+      const div = document.createElement('div');
+      div.className = 'item';
+      const meta = mode === 'guchi' ? `${ts} / ${m.hours}時間後に消滅` : `${ts}`;
+      const btn = mode === 'guchi' ? `<button class="act-link" onclick="vanish(${m.id},this)">今すぐ消す</button>` : `<button class="act-link" onclick="del(${m.id})">削除</button>`;
+      div.innerHTML = `<div class="item-text">${m.text.replace(/[&<>"']/g, s => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[s])}</div><div class="item-meta"><span>${meta}</span>${btn}</div>`;
+      l.appendChild(div);
+    });
+  }
+  render();
+</script>
+</body>
+</html>
 
